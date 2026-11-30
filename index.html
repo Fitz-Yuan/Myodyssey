@@ -292,6 +292,19 @@ nav .wrap { justify-content: center; position: relative; }
 .tip.on { opacity: 1; }
 .toolbar + .stage { margin-top: 16px; }
 .count { margin-top: 12px; font-size: 13px; color: var(--faint); }
+
+dialog.film { width: min(1120px, 92vw); max-width: none; padding: 0; border: 0; border-radius: 8px; background: #0b0b0d; color: #fff; overflow: visible;
+  box-shadow: 0 30px 90px -20px rgba(0,0,0,.75), 0 0 0 1px rgba(255,255,255,.08); }
+dialog.film::backdrop { background: rgba(10,10,12,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+dialog.film video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; background: #000; }
+dialog.film .x { position: absolute; right: -6px; top: -46px; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.45); background: rgba(14,13,16,.5); color: #fff;
+  display: grid; place-items: center; cursor: pointer; transition: background .2s, color .2s; }
+dialog.film .x:hover { background: #fff; color: var(--ink); }
+dialog.film .x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+dialog.film:focus, dialog.film:focus-visible, dialog.film video:focus { outline: none; }
+dialog.film[open] { animation: filmin .28s ease-out; }
+@keyframes filmin { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+@media (max-width: 640px) { dialog.film { width: 96vw; } dialog.film .x { right: 0; } }
 </style>
 <script type="importmap">
 { "imports": {
@@ -327,6 +340,7 @@ nav .wrap { justify-content: center; position: relative; }
   <div class="authors"><span><a href="https://fitz-yuan.github.io/" target="_blank" rel="noopener">Yifei Yuan</a></span><span><a href="https://scholar.google.com/citations?user=_YPu1D4AAAAJ&amp;hl=en" target="_blank" rel="noopener">Xianlian Zhou</a></span></div>
   <div class="affil">New Jersey Institute of Technology</div>
   <div class="buttons">
+    <a class="hbtn" href="#film" id="filmbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg><span>Watch the film</span></a>
     <a class="hbtn primary" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>Paper</span><em>soon</em></a>
     <a class="hbtn" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15"/></svg><span>Code</span><em>soon</em></a>
     <a class="hbtn" href="#bibtex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18c2.6-1.2 3.8-3.4 3.8-6.6V7H4.5v5h4.3M14.5 18c2.6-1.2 3.8-3.4 3.8-6.6V7H14v5h4.3"/></svg><span>BibTeX</span></a>
@@ -861,6 +875,30 @@ $("copy").onclick = () => {
   const first = gallery[0];
   $("gCat").value = `${first.section}|${first.group}`; fillClips(first.id); openSelected();
   if (texts.length) await V2.open(texts[0], { play: false });
+})();
+</script>
+<dialog class="film" id="film" aria-label="Myodyssey, the film">
+  <button class="x" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+  <video controls playsinline preload="none" poster="media/film_poster.jpg"></video>
+</dialog>
+<script>
+/* the film: opens in a window over the page; the file is only fetched when it is opened (720p on a small screen or a slow connection) */
+(() => {
+  const dlg = document.getElementById("film"), v = dlg.querySelector("video");
+  const open = () => {
+    if (!v.currentSrc && !v.src) {
+      const c = navigator.connection || {}, slow = c.saveData || /(^|-)2g|3g/.test(c.effectiveType || "") || Math.min(screen.width, screen.height) < 700;
+      v.src = slow ? "media/film_v9_720p.mp4" : "media/film_v9_1080p.mp4";
+    }
+    if (!dlg.open) dlg.showModal();
+    v.play().catch(() => {});
+  };
+  const close = () => { if (dlg.open) dlg.close(); };
+  document.getElementById("filmbtn").addEventListener("click", e => { e.preventDefault(); open(); });
+  dlg.querySelector(".x").addEventListener("click", close);
+  dlg.addEventListener("click", e => { if (e.target === dlg) close(); });
+  dlg.addEventListener("close", () => { v.pause(); if (location.hash === "#film") history.replaceState(null, "", location.pathname + location.search); });
+  if (location.hash === "#film") { if (!dlg.open) dlg.showModal(); }
 })();
 </script>
 </body>
