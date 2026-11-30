@@ -305,6 +305,18 @@ dialog.film:focus, dialog.film:focus-visible, dialog.film video:focus { outline:
 dialog.film[open] { animation: filmin .28s ease-out; }
 @keyframes filmin { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
 @media (max-width: 640px) { dialog.film { width: 96vw; } dialog.film .x { right: 0; } }
+
+section.block#watch { padding-top: clamp(44px, 7vh, 80px); }
+.filmbox { position: relative; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; background: #0b0b0d;
+  box-shadow: 0 1px 2px rgba(16,22,34,.06), 0 18px 40px -12px rgba(16,22,34,.18), 0 46px 90px -30px rgba(16,22,34,.30); }
+.filmbox video { display: block; width: 100%; height: 100%; object-fit: cover; background: #000; }
+.filmbox video:focus { outline: none; }
+.filmplay { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 8.5%; border: 0; background: none; cursor: pointer; transition: opacity .25s; }
+.filmplay .hbtn { pointer-events: none; }
+.filmplay:hover .hbtn, .filmplay:focus-visible .hbtn { background: rgba(255,255,255,.9); color: var(--ink); border-color: #fff; }
+.filmplay:focus-visible { outline: none; }
+.filmbox.playing .filmplay { opacity: 0; pointer-events: none; }
+@media (max-width: 640px) { .filmplay { padding-bottom: 5%; } .filmplay .hbtn { height: 34px; padding: 0 13px; gap: 8px; font-size: 11px; } .filmplay .hbtn svg { width: 15px; height: 15px; } }
 </style>
 <script type="importmap">
 { "imports": {
@@ -352,6 +364,13 @@ dialog.film[open] { animation: filmin .28s ease-out; }
   <section class="block wrap" id="abstract" style="padding-top: clamp(16px, 4vh, 48px)">
     <h2 class="abs-title">Abstract</h2>
     <p class="abstract">Motion tracking has become the main route to general whole-body control, and generalist policies trained on hundreds of hours of motion capture now reproduce a wide range of human movements. Musculoskeletal models generate motion through the muscles and can estimate muscle activity and joint loads, but training them at this scale remains limited by the cost of simulating and controlling hundreds of redundant muscles. We present <b class="hl">Myodyssey</b>, a muscle-driven motion generalist for a <b class="hl">354-muscle</b> full-body model, trained by backpropagation through a <b class="hl">differentiable musculoskeletal world model</b> that computes muscle forces and joint torques analytically and learns only the skeletal and contact dynamics. Trained on <b class="hl">182 h</b> of motion capture, one policy tracks the motions of unseen people, then adapts to stairs, ramps, seats and boxes with a local heightmap.</p>
+  </section>
+
+  <section class="block wrap" id="watch">
+    <div class="filmbox" id="filmbox">
+      <video playsinline preload="none" poster="media/film_poster_v10.jpg" aria-label="Myodyssey, the film"></video>
+      <button class="filmplay" type="button" aria-label="Play the film"><span class="hbtn primary"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg><span>Watch the film</span><em>1:43</em></span></button>
+    </div>
   </section>
 
   <section class="block wrap" id="method">
@@ -879,17 +898,20 @@ $("copy").onclick = () => {
 </script>
 <dialog class="film" id="film" aria-label="Myodyssey, the film">
   <button class="x" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
-  <video controls playsinline preload="none" poster="media/film_poster.jpg"></video>
+  <video controls playsinline preload="none" poster="media/film_poster_v10.jpg"></video>
 </dialog>
 <script>
-/* the film: opens in a window over the page; the file is only fetched when it is opened (720p on a small screen or a slow connection) */
+/* the film: in a window over the page (hero button) and embedded under the abstract; a file is only fetched when it is played (720p on a small screen or a slow connection) */
 (() => {
+  const pick = () => {
+    const c = navigator.connection || {}, slow = c.saveData || /(^|-)2g|3g/.test(c.effectiveType || "") || Math.min(screen.width, screen.height) < 700;
+    return slow ? "media/film_v10_720p.mp4" : "media/film_v10_1080p.mp4";
+  };
   const dlg = document.getElementById("film"), v = dlg.querySelector("video");
+  const box = document.getElementById("filmbox"), iv = box.querySelector("video");
   const open = () => {
-    if (!v.currentSrc && !v.src) {
-      const c = navigator.connection || {}, slow = c.saveData || /(^|-)2g|3g/.test(c.effectiveType || "") || Math.min(screen.width, screen.height) < 700;
-      v.src = slow ? "media/film_v9_720p.mp4" : "media/film_v9_1080p.mp4";
-    }
+    iv.pause();
+    if (!v.currentSrc && !v.src) v.src = pick();
     if (!dlg.open) dlg.showModal();
     v.play().catch(() => {});
   };
@@ -899,6 +921,12 @@ $("copy").onclick = () => {
   dlg.addEventListener("click", e => { if (e.target === dlg) close(); });
   dlg.addEventListener("close", () => { v.pause(); if (location.hash === "#film") history.replaceState(null, "", location.pathname + location.search); });
   if (location.hash === "#film") { if (!dlg.open) dlg.showModal(); }
+  box.querySelector(".filmplay").addEventListener("click", () => {
+    if (!iv.currentSrc && !iv.src) iv.src = pick();
+    iv.controls = true; box.classList.add("playing");
+    iv.play().catch(() => {});
+  });
+  iv.addEventListener("ended", () => { iv.controls = false; box.classList.remove("playing"); iv.removeAttribute("src"); iv.load(); });
 })();
 </script>
 </body>
