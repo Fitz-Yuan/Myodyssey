@@ -368,8 +368,8 @@ section.block#watch { padding-top: clamp(44px, 7vh, 80px); }
 
   <section class="block wrap" id="watch">
     <div class="filmbox" id="filmbox">
-      <video playsinline preload="none" poster="media/film_poster_v10.jpg" aria-label="Myodyssey, the film"></video>
-      <button class="filmplay" type="button" aria-label="Play the film"><span class="hbtn primary"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg><span>Watch the film</span><em>1:43</em></span></button>
+      <video playsinline preload="none" poster="media/film_poster_v12.jpg" aria-label="Myodyssey, the film"></video>
+      <button class="filmplay" type="button" aria-label="Play the film"><span class="hbtn primary"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg><span>Watch the film</span><em>1:55</em></span></button>
     </div>
   </section>
 
@@ -898,14 +898,14 @@ $("copy").onclick = () => {
 </script>
 <dialog class="film" id="film" aria-label="Myodyssey, the film">
   <button class="x" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
-  <video controls playsinline preload="none" poster="media/film_poster_v10.jpg"></video>
+  <video controls playsinline preload="none" poster="media/film_poster_v12.jpg"></video>
 </dialog>
 <script>
 /* the film: in a window over the page (hero button) and embedded under the abstract; a file is only fetched when it is played (720p on a small screen or a slow connection) */
 (() => {
   const pick = () => {
     const c = navigator.connection || {}, slow = c.saveData || /(^|-)2g|3g/.test(c.effectiveType || "") || Math.min(screen.width, screen.height) < 700;
-    return slow ? "media/film_v10_720p.mp4" : "media/film_v10_1080p.mp4";
+    return slow ? "media/film_v12_720p.mp4" : "media/film_v12_1080p.mp4";
   };
   const dlg = document.getElementById("film"), v = dlg.querySelector("video");
   const box = document.getElementById("filmbox"), iv = box.querySelector("video");
